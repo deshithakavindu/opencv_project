@@ -41,11 +41,29 @@ import os
 import sys
 
 # ── optional dependencies ────────────────────────────────────────────────────
+HAS_MEDIAPIPE = False
+mp = None
+
 try:
     import mediapipe as mp
-    HAS_MEDIAPIPE = True
+    # Test which API is available
+    if hasattr(mp, 'solutions') and hasattr(mp.solutions, 'face_mesh'):
+        HAS_MEDIAPIPE = True
+        MEDIAPIPE_API = "legacy"
+        print("[INFO] mediapipe loaded (legacy solutions API).")
+    else:
+        # Try new Tasks API (mediapipe >= 0.10.x)
+        try:
+            from mediapipe.tasks import python as mp_tasks
+            from mediapipe.tasks.python import vision as mp_vision
+            import urllib.request, pathlib
+            HAS_MEDIAPIPE = True
+            MEDIAPIPE_API = "tasks"
+            print("[INFO] mediapipe loaded (new Tasks API).")
+        except Exception as e:
+            print(f"[WARN] mediapipe found but neither API works ({e}). Falling back to Haar.")
 except ImportError:
-    HAS_MEDIAPIPE = False
+    MEDIAPIPE_API = None
     print("[INFO] mediapipe not found – falling back to Haar cascade.")
 
 # ── filter configuration ─────────────────────────────────────────────────────
@@ -285,15 +303,21 @@ def main():
     total_filters = max(len(filters), len(builtin_names))
 
     # ── MediaPipe setup ──
-    mp_face_mesh = None
-    face_mesh    = None
-    if HAS_MEDIAPIPE:
-        mp_face_mesh = mp.solutions.face_mesh
-        face_mesh    = mp_face_mesh.FaceMesh(
-            max_num_faces=4,
-            refine_landmarks=True,
-            min_detection_confidence=0.5,
-            min_tracking_confidence=0.5)
+    face_mesh = None
+    if HAS_MEDIAPIPE and MEDIAPIPE_API == "legacy":
+        try:
+            mp_face_mesh = mp.solutions.face_mesh
+            face_mesh = mp_face_mesh.FaceMesh(
+                max_num_faces=4,
+                refine_landmarks=True,
+                min_detection_confidence=0.5,
+                min_tracking_confidence=0.5)
+            print("[INFO] Using MediaPipe legacy FaceMesh.")
+        except Exception as e:
+            print(f"[WARN] MediaPipe FaceMesh init failed: {e}. Using Haar.")
+            face_mesh = None
+    else:
+        print("[INFO] Using Haar cascade for face detection.")
 
     # ── Haar cascade fallback ──
     haar = cv2.CascadeClassifier(
