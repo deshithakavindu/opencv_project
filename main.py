@@ -1,38 +1,4 @@
-"""
-Enhanced Face Filter App
-========================
-Features:
-  - Multiple filters (cycle with 'n' / 'p')
-  - MediaPipe Face Mesh for precise landmark placement
-  - Haar-cascade fallback when MediaPipe isn't available
-  - Background blur toggle ('b')
-  - Grayscale / sepia / vintage colour-grade toggle ('c')
-  - Face-emotion hint via pixel brightness heuristic (swap for deepface if desired)
-  - FPS counter + face counter HUD
-  - Screenshot ('s')  |  Video record toggle ('r')
-  - On-screen help overlay ('h')
 
-Controls
---------
-  n  – next filter          p  – previous filter
-  b  – toggle bg blur       c  – cycle colour effect
-  s  – screenshot           r  – start/stop recording
-  h  – toggle help          q  – quit
-
-Filter images
--------------
-Place PNG files (with alpha channel) in the same folder and list them in
-FILTER_CONFIGS below.  Each entry specifies:
-  path   – filename
-  mode   – "eyes"   → placed across the eye region (sunglasses / eye-mask)
-           "top"    → placed on the top of the head (hat / crown)
-           "mouth"  → placed across the mouth region
-           "full"   → covers the full bounding box
-  scale  – extra scaling multiplier (1.0 = no change)
-  y_off  – fractional vertical offset relative to face height (+ve = down)
-
-If a filter file is missing the slot is simply skipped.
-"""
 
 import cv2
 import numpy as np
@@ -493,3 +459,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+ 
